@@ -149,7 +149,7 @@
             <RestoreSysVw>0</RestoreSysVw>
           </Target>
           <RunDebugAfterBuild>0</RunDebugAfterBuild>
-          <TargetSelection>11</TargetSelection>
+          <TargetSelection>12</TargetSelection>
           <SimDlls>
             <CpuDll></CpuDll>
             <CpuDllArguments></CpuDllArguments>
@@ -385,6 +385,16 @@
               <FileName>STC8G_H_ADC.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\STC8G_H_ADC.c</FilePath>
+            </File>
+            <File>
+              <FileName>STC8G_H_ADC_Isr.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\STC8G_H_ADC_Isr.c</FilePath>
+            </File>
+            <File>
+              <FileName>STC8G_PCA.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\STC8G_PCA.c</FilePath>
             </File>
             <File>
               <FileName>STC8G_H_Delay.c</FileName>

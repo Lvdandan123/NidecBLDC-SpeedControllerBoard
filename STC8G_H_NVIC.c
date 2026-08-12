@@ -374,3 +374,273 @@ u8 NVIC_RTC_Init(u8 State, u8 Priority)
 	return SUCCESS;
 }
 
+//========================================================================
+// 函数: NVIC_DMA_ADC_Init
+// 描述: DMA ADC嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_ADC_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_ADC_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_ADC_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_ADC_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_ADC_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_ADC_CFG &= ~0x80;		//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_M2M_Init
+// 描述: DMA M2M嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_M2M_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_M2M_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_M2M_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_M2M_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_M2M_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_M2M_CFG &= ~0x80;		//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_SPI_Init
+// 描述: DMA SPI嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-27
+//========================================================================
+u8 NVIC_DMA_SPI_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_SPI_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_SPI_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_SPI_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_SPI_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_SPI_CFG &= ~0x80;		//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_UART1_Tx_Init
+// 描述: DMA UART1 Tx嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_UART1_Tx_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_UR1T_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_UR1T_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_UR1T_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_UR1T_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_UR1T_CFG &= ~0x80;	//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_UART1_Rx_Init
+// 描述: DMA UART1 Rx嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_UART1_Rx_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_UR1R_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_UR1R_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_UR1R_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_UR1R_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_UR1R_CFG &= ~0x80;	//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_UART2_Tx_Init
+// 描述: DMA UART2 Tx嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_UART2_Tx_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_UR2T_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_UR2T_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_UR2T_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_UR2T_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_UR2T_CFG &= ~0x80;	//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_UART2_Rx_Init
+// 描述: DMA UART2 Rx嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_UART2_Rx_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_UR2R_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_UR2R_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_UR2R_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_UR2R_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_UR2R_CFG &= ~0x80;	//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_UART3_Tx_Init
+// 描述: DMA UART3 Tx嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_UART3_Tx_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_UR3T_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_UR3T_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_UR3T_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_UR3T_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_UR3T_CFG &= ~0x80;	//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_UART3_Rx_Init
+// 描述: DMA UART3 Rx嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_UART3_Rx_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_UR3R_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_UR3R_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_UR3R_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_UR3R_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_UR3R_CFG &= ~0x80;	//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_UART4_Tx_Init
+// 描述: DMA UART4 Tx嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_UART4_Tx_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_UR4T_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_UR4T_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_UR4T_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_UR4T_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_UR4T_CFG &= ~0x80;	//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_UART4_Rx_Init
+// 描述: DMA UART4 Rx嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_UART4_Rx_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_UR4R_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_UR4R_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_UR4R_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_UR4R_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_UR4R_CFG &= ~0x80;	//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_DMA_LCM_Init
+// 描述: DMA LCM嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 参数: Bus_Priority: 数据总线访问优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_DMA_LCM_Init(u8 State, u8 Priority, u8 Bus_Priority)
+{
+	DMA_LCM_CFG &= ~0x0f;
+	if(Priority <= Priority_3) DMA_LCM_CFG |= Priority << 2;
+	if(Bus_Priority <= Priority_3) DMA_LCM_CFG |= Bus_Priority;	//数据总线访问优先级
+	if(State == ENABLE)
+		DMA_LCM_CFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		DMA_LCM_CFG &= ~0x80;		//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
+
+//========================================================================
+// 函数: NVIC_LCM_Init
+// 描述: LCM嵌套向量中断控制器初始化.
+// 参数: State:    中断使能状态, ENABLE/DISABLE.
+// 参数: Priority: 中断优先级, Priority_0,Priority_1,Priority_2,Priority_3.
+// 返回: 执行结果 SUCCESS/FAIL.
+// 版本: V1.0, 2021-05-21
+//========================================================================
+u8 NVIC_LCM_Init(u8 State, u8 Priority)
+{
+	LCMIFCFG &= ~0x30;
+	if(Priority <= Priority_3) LCMIFCFG |= Priority << 4;
+	if(State == ENABLE)
+		LCMIFCFG |= 0x80;		//bit7 1:Enable Interrupt
+	else
+		LCMIFCFG &= ~0x80;		//bit7 0:Disable Interrupt
+	return SUCCESS;
+}
