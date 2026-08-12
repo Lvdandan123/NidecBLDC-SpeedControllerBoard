@@ -130,12 +130,12 @@ void Pca1_SetDuty(u16 adc)
 	if(adc >= ADC_MAX)					//满量程 → 占空比100%
 	{
 		CCAP1H = 0xFF;					//先写数据, 溢出时装载到CCAP1L
-		PCA_PWM1 |= 0x08;				//EPC1H=1: 比较值0x1FF > CL最大值0xFF, 恒高
+		PCA_PWM1 |= 0x02;				//EPC1H(bit1)=1: 比较值0x1FF > CL最大值0xFF, 恒高
 	}
 	else								//0~99.6%: 8位占空比
 	{
 		CCAP1H = (u8)((u32)adc * 255 / ADC_MAX);	//0~255
-		PCA_PWM1 &= ~0x08;				//EPC1H=0
+		PCA_PWM1 &= ~0x02;				//EPC1H=0
 	}
 }
 
