@@ -160,6 +160,15 @@ void	SendPowerCmd(u16 power)
 	TX1_write2buff(sum);				//校验和
 }
 
+void SendStopCmd(void)
+{
+	TX1_write2buff(0x55);
+	TX1_write2buff(0x33);
+	TX1_write2buff(0x00);
+	TX1_write2buff(0x00);
+	TX1_write2buff(0x88);
+}
+
 /******************** task A **************************/
 void main(void)
 {
@@ -181,16 +190,18 @@ void main(void)
 		{
 			SendPowerCmd(PowerFromAdc(AdcFiltered));	//每100ms发送一条功率指令
 			P54 = !P54;						//LED快闪(约5Hz): 指示发送中
-			delay_ms(100);
+       		delay_ms(100);
+
 		}
 		else								//开关=0: 停止发送
 		{
+            SendStopCmd();                  // 发送停止命令
 			if(++LedDiv >= LED_SLOW_DIV)	//LED慢闪(约1Hz): 指示停止状态
 			{
 				LedDiv = 0;
 				P54 = !P54;
 			}
-			delay_ms(100);
+            delay_ms(200);
 		}
 	}
 }
