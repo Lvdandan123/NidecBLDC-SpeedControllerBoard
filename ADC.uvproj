@@ -379,11 +379,6 @@
               <FilePath>.\STC8G_H_ADC_Isr.c</FilePath>
             </File>
             <File>
-              <FileName>STC8G_PCA.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\STC8G_PCA.c</FilePath>
-            </File>
-            <File>
               <FileName>STC8G_H_Delay.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\STC8G_H_Delay.c</FilePath>

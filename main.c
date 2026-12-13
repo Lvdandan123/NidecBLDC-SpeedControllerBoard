@@ -5,14 +5,14 @@
 #include	"STC8G_H_NVIC.h"
 #include	"STC8G_H_Delay.h"
 #include	"STC8G_H_Switch.h"
-#include	"STC8G_PCA.h"
 
 /*************   功能说明   ***************
 
 芯片: STC8G1K08A-36I-SOP8
 1. 串口1: P3.0(RxD) P3.1(TxD), 波特率38400, 8, N, 1, 仅发送.
 2. ADC: P3.2(ADC2)接电位器, 10bit采样, 在ADC中断中连续采样16次取平均滤波.
-3. PWM: P3.3输出PCA1 8位PWM方波, 频率约997Hz(见Timer0_config说明), 占空比随ADC线性调整.
+3. PWM: P3.3输出软件PWM方波(Timer0中断翻转GPIO), 频率约997Hz, 占空比随ADC线性调整.
+   (注: STC8G1K08A无PCA/硬件PWM外设, 只能用软件PWM实现)
 4. 开关: P5.5读取高低电平. 高电平→使能发送, 每100ms发一条功率指令; 低电平→停止发送.
 5. LED: P5.4串联电阻后接GND. 快闪(约5Hz)=发送中, 慢闪(约1Hz)=停止.
 6. 指令格式: 55 32 [功率低字节] [功率高字节] [校验和], 共5字节.
@@ -36,7 +36,7 @@
 
 /*************	本地函数声明	**************/
 
-void	Pca1_SetDuty(u16 adc);		//P3.3占空比随ADC线性调整
+void	SetPwmDuty(u16 adc);		//P3.3占空比随ADC线性调整(软件PWM)
 
 /*************  外部函数和变量声明 *****************/
 
@@ -75,14 +75,20 @@ void UART_config(void)
 }
 
 /******************** Timer0配置 ********************/
-void Timer0_config(void)		//Timer0作为PCA计数时钟源
+// Timer0作为软件PWM定时器: 在中断里翻转P3.3, 输出约1kHz PWM, 分辨率8位
+#define	PWM_PERIOD	256u		//PWM周期(8位分辨率: 0~256级)
+#define	PWM_STEP	94u			//每1/256周期的时钟数 @24MHz 1T: 24000/256≈94, 实际频率≈997Hz
+
+u16 xdata PwmDuty = 128;		//当前占空比 0~256 (256=100%), 128=50%
+
+void Timer0_config(void)
 {
-	TMOD = (TMOD & 0xF0) | 0x01;	//T0模式1: 16位自动重装载, 定时器方式
+	TMOD = (TMOD & 0xF0) | 0x01;	//T0方式1: 16位定时器(非自动重载), 中断里手动重装
 	AUXR |= 0x80;					//T0x12=1: 1T模式
-	TH0 = 0xFF;						//重载值0xFFA2 = 65442
-	TL0 = 0xA2;						//每94个时钟溢出: 24MHz/94 = 255319.1Hz
+	TH0 = 0xFF;						//初始先输出低电平, 初值0xFFA2=94个时钟
+	TL0 = 0xA2;
+	Timer0_Interrupt(1);			//使能T0中断(ET0=1)
 	TR0 = 1;						//启动T0
-	//PCA时钟 = T0溢出率255319.1Hz, 8位PWM周期256 → PWM频率 ≈ 997.3Hz (约1kHz)
 }
 
 /******************** ADC 配置 ********************/
@@ -103,40 +109,47 @@ void	ADC_config(void)
 	ADC_CONTR |= ADC_START;					//启动首次转换, 之后在中断中连续触发
 }
 
-/******************** PCA配置 ********************/
-void	PCA_config(void)
+/******************** P3.3 PWM占空比调整 ********************/
+// adc: 10bit采样值 0~1023 → 占空比 0%~100% 线性 (映射到0~256级)
+void SetPwmDuty(u16 adc)
 {
-	PCA_InitTypeDef		PCA_InitStructure;		//结构定义
-
-	PCA_InitStructure.PCA_Clock    = PCA_Clock_Timer0_OF;	//时钟源: Timer0溢出脉冲
-	PCA_InitStructure.PCA_RUN      = DISABLE;				//先不启动
-	PCA_Init(PCA_Counter, &PCA_InitStructure);		//配置PCA公用计数器
-
-	PCA_InitStructure.PCA_PWM_Wide = PCA_PWM_8bit;			//8位PWM, 周期256个PCA时钟
-	PCA_InitStructure.PCA_Value    = 0;						//初始占空比0%
-	PCA_Init(PCA1, &PCA_InitStructure);			//配置PCA1模块 (P3.3)
-
-	NVIC_PCA_Init(PCA1, PCA_Mode_PWM, Priority_0);		//PCA1: 使能PWM输出
-
-	CR = 1;								//启动PCA计数器
+	PwmDuty = (u16)((u32)adc * PWM_PERIOD / ADC_MAX);	//0~256
 }
 
-/******************** P3.3 PWM占空比调整 ********************/
-// adc: 10bit采样值 0~1023 → 占空比 0%~100% 线性
-// 8位PWM模式下, 占空比由9位比较值{EPC1H,CCAP1H}决定:
-//   {0,CL[7:0]} 与 {EPC1H,CCAP1H} 比较, 值0x000→0%, 0x1FF(EPC1H=1,CCAP1H=FF)→100%
-void Pca1_SetDuty(u16 adc)
+/******************** Timer0中断: 软件PWM ********************/
+// 每次中断在P3.3上交替输出高/低电平, 高低电平时间由PwmDuty决定
+void Timer0_ISR(void) interrupt 1
 {
-	if(adc >= ADC_MAX)					//满量程 → 占空比100%
+	u16	reload;
+
+	if(P33)								//当前高电平结束 → 转低
 	{
-		CCAP1H = 0xFF;					//先写数据, 溢出时装载到CCAP1L
-		PCA_PWM1 |= 0x02;				//EPC1H(bit1)=1: 比较值0x1FF > CL最大值0xFF, 恒高
+		if(PwmDuty >= PWM_PERIOD)		//100%占空比: 保持高电平
+		{
+			P33 = 1;
+			reload = 65536u - (u16)(PWM_PERIOD * PWM_STEP);
+		}
+		else
+		{
+			P33 = 0;
+			reload = 65536u - (u16)((PWM_PERIOD - PwmDuty) * PWM_STEP);	//低电平时间
+		}
 	}
-	else								//0~99.6%: 8位占空比
+	else								//当前低电平结束 → 转高
 	{
-		CCAP1H = (u8)((u32)adc * 255 / ADC_MAX);	//0~255
-		PCA_PWM1 &= ~0x02;				//EPC1H=0
+		if(PwmDuty == 0)				//0%占空比: 保持低电平
+		{
+			P33 = 0;
+			reload = 65536u - (u16)(PWM_PERIOD * PWM_STEP);
+		}
+		else
+		{
+			P33 = 1;
+			reload = 65536u - (u16)(PwmDuty * PWM_STEP);					//高电平时间
+		}
 	}
+	TH0 = (u8)(reload >> 8);
+	TL0 = (u8)reload;
 }
 
 /******************** 功率计算 ********************/
@@ -179,29 +192,29 @@ void main(void)
 	UART_config();
 	Timer0_config();
 	ADC_config();
-	PCA_config();
 	EA = 1;
 
 	while (1)
 	{
-		Pca1_SetDuty(AdcFiltered);			//P3.3占空比随ADC线性调整
+		SetPwmDuty(AdcFiltered);			//P3.3占空比随ADC线性调整
+		// SetPwmDuty(512);			//P3.3占空比随ADC线性调整(约50%)
 
-		if(P55)								//开关=1: 使能发送
-		{
-			SendPowerCmd(PowerFromAdc(AdcFiltered));	//每100ms发送一条功率指令
-			P54 = !P54;						//LED快闪(约5Hz): 指示发送中
-       		delay_ms(100);
+		// if(P55)								//开关=1: 使能发送
+		// {
+		// 	SendPowerCmd(PowerFromAdc(AdcFiltered));	//每100ms发送一条功率指令
+		// 	P54 = !P54;						//LED快闪(约5Hz): 指示发送中
+       	// 	delay_ms(100);
 
-		}
-		else								//开关=0: 停止发送
-		{
-            SendStopCmd();                  // 发送停止命令
-			if(++LedDiv >= LED_SLOW_DIV)	//LED慢闪(约1Hz): 指示停止状态
-			{
-				LedDiv = 0;
-				P54 = !P54;
-			}
-            delay_ms(200);
-		}
+		// }
+		// else								//开关=0: 停止发送
+		// {
+        //     SendStopCmd();                  // 发送停止命令
+		// 	if(++LedDiv >= LED_SLOW_DIV)	//LED慢闪(约1Hz): 指示停止状态
+		// 	{
+		// 		LedDiv = 0;
+		// 		P54 = !P54;
+		// 	}
+        //     delay_ms(200);
+		// }
 	}
 }
